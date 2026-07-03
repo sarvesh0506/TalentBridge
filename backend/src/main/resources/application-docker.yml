@@ -1,0 +1,15 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://db:5432/talentbridge
+  data:
+    redis:
+      host: redis
+      port: 6379
+
+aws:
+  s3:
+    endpoint: http://minio:9000
+
+ai:
+  service:
+    url: http://ai-service:8000

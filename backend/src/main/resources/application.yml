@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: talentbridge-backend
+  datasource:
+    url: jdbc:postgresql://localhost:5432/talentbridge
+    username: postgres
+    password: postgrespassword
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+aws:
+  s3:
+    endpoint: http://localhost:9000
+    access-key: minioadmin
+    secret-key: minioadminpassword
+    bucket-name: talentbridge-resumes
+
+ai:
+  service:
+    url: http://localhost:8000
+
+jwt:
+  secret: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
+  expiration: 86400000 # 24 hours
+
+logging:
+  level:
+    org.springframework.security: INFO
+    org.hibernate.SQL: INFO
