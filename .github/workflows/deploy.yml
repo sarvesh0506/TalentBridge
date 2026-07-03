@@ -1,0 +1,75 @@
+name: TalentBridge AI CI/CD Pipeline
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_DB: talentbridge
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgrespassword
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+    - uses: actions/checkout@v4
+
+    # Set up Java 21 for Spring Boot Build
+    - name: Set up JDK 21
+      uses: actions/setup-java@v4
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+        cache: maven
+
+    - name: Build Core Backend
+      run: |
+        cd backend
+        mvn -B clean package -DskipTests
+
+    # Set up Python for AI Service Build
+    - name: Set up Python 3.10
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.10'
+
+    - name: Install Python dependencies
+      run: |
+        cd ai-service
+        pip install -r requirements.txt
+        python -m spacy download en_core_web_sm
+
+    # Set up Node.js for React Build
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        cache: 'npm'
+        cache-dependency-path: frontend/package-lock.json
+
+    - name: Build Frontend React Client
+      run: |
+        cd frontend
+        npm install --package-lock-only || npm install
+        npm run build --if-present
+
+    # Docker image assertions
+    - name: Verify Docker Build Configurations
+      run: |
+        docker build -t talentbridge-backend:latest ./backend
+        docker build -t talentbridge-ai-service:latest ./ai-service
+        docker build -t talentbridge-frontend:latest ./frontend
